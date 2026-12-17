@@ -28,9 +28,15 @@ Designed to work both via a standard `./install.sh` script and through any AI co
   * `com.obsidian.sysdock`: Floating bottom-left telemetry dock with clickable power profile switcher (`asusctl` or `powerprofilesctl`), GPU/CPU temperatures (NVIDIA, AMD, Intel), and battery status. Automatically hides unsupported sections on desktops.
 * **Telemetry Daemon (`daemon/`)**
   * `obsidian-telemetry`: Lightweight Python daemon (~40 MB RAM) serving `http://127.0.0.1:38421/state.json` for audio spectrum, MPRIS accent color, temps, battery, and power profile switching.
-* **Theme & Lockscreen (`themes/`, `tools/`)**
-  * `ObsidianGraphiteGlass.colors` and `ObsidianGraphite-Plasma` desktop theme.
-  * `tools/render_obsidian_peaks_4k.c`: Fast C renderer that generates a static 4K (`3840x2160`) PNG matching the live shader for `kscreenlocker` and login screens.
+* **Color Palettes & Theme (`themes/`, `tools/`)**
+  * 5 curated dark obsidian palettes switchable live via `obsidian-palette <name>` or `./install.sh --palette <name>`:
+    * `ice`: Ice Blue (`#8ec2ff`) on Nordic Gunmetal (`ObsidianGraphiteGlass`)
+    * `rose`: Rose Quartz (`#f29cb8`) on Obsidian Plum (`ObsidianRoseGlass`)
+    * `emerald`: Emerald Mist (`#6fd8a8`) on Pine Obsidian (`ObsidianEmeraldGlass`)
+    * `amber`: Amber Gold (`#f4c15d`) on Warm Charcoal (`ObsidianAmberGlass`)
+    * `ember`: Burnt Ember (`#f28c52`) on Volcanic Obsidian (`ObsidianEmberGlass`)
+  * `ObsidianGraphite-Plasma` desktop theme.
+  * `tools/render_obsidian_peaks_4k.c`: Fast C renderer that generates a static 4K (`3840x2160`) PNG matching the live shader and chosen palette for `kscreenlocker` and login screens.
 
 ## Quick Install (With an AI Agent)
 
@@ -61,11 +67,17 @@ sudo apt install -y cava playerctl python3-pillow qt6-shader-tools
 
 ```bash
 chmod +x install.sh uninstall.sh
-./install.sh --apply-layout --build-lockscreen
+./install.sh --palette ice --apply-layout --build-lockscreen
 systemctl --user restart plasma-plasmashell.service
 ```
 
-Run `./install.sh --help` for flags (`--no-theme`, `--apply-layout`, `--build-lockscreen`).
+Switch palettes anytime without reinstalling:
+
+```bash
+obsidian-palette rose     # or: ice, emerald, amber, ember
+```
+
+Run `./install.sh --help` for flags (`--palette`, `--no-theme`, `--apply-layout`, `--build-lockscreen`).
 
 ### 3. Uninstall
 

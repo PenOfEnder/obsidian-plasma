@@ -4,10 +4,18 @@ Reference for users and AI agents tuning Obsidian Plasma after installation.
 
 ## Palette & Accent Color
 
-* **Default Accent:** `#8ec2ff` (normalized RGB: `0.557, 0.761, 1.000`).
-* **Telemetry Fallback:** `DEFAULT_ACCENT` in `daemon/obsidian-telemetry`.
-* **Widgets:** Accent highlights live in `plasmoids/com.obsidian.mediadock/contents/ui/main.qml` and `plasmoids/com.obsidian.sysdock/contents/ui/main.qml`.
-* **System Colors:** `themes/color-schemes/ObsidianGraphiteGlass.colors`.
+Built-in palettes (switch anytime via `obsidian-palette <name>` or `./install.sh --palette <name>`):
+
+| Palette | Accent Hex | Normalized RGB | KDE Color Scheme |
+| :--- | :--- | :--- | :--- |
+| `ice` (default) | `#8ec2ff` | `0.557, 0.761, 1.000` | `ObsidianGraphiteGlass` |
+| `rose` | `#f29cb8` | `0.949, 0.612, 0.722` | `ObsidianRoseGlass` |
+| `emerald` | `#6fd8a8` | `0.435, 0.847, 0.659` | `ObsidianEmeraldGlass` |
+| `amber` | `#f4c15d` | `0.957, 0.757, 0.365` | `ObsidianAmberGlass` |
+| `ember` | `#f28c52` | `0.949, 0.549, 0.322` | `ObsidianEmberGlass` |
+
+* Active palette config: `~/.config/obsidian-plasma/palette.json` (read live by `obsidian-telemetry` without restarting).
+* When MPRIS media is playing, the wallpaper and media dock dynamically tint to the album art's vibrant accent color and smoothly return to the active palette accent when paused.
 
 ## Shader Tuning (`Obsidian Peaks`)
 

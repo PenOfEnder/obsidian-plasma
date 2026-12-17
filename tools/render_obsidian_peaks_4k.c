@@ -87,7 +87,9 @@ int main(int argc, char **argv) {
 
     const float aspect = (float)W / (float)H;
     const float t = 14.2f; // crisp alpine composition frame
-    const float accR = 0.557f, accG = 0.761f, accB = 1.000f; // #8ec2ff
+    const float accR = (argc >= 5) ? (float)atof(argv[2]) : 0.557f;
+    const float accG = (argc >= 5) ? (float)atof(argv[3]) : 0.761f;
+    const float accB = (argc >= 5) ? (float)atof(argv[4]) : 1.000f;
     const float eps = 0.0025f;
     const float aa = 1.5f / (float)H;
 

@@ -19,6 +19,10 @@ PlasmoidItem {
     property bool hasBattery: true
     property bool onAc: true
     property bool loaded: false
+    property real accR: 0.557
+    property real accG: 0.761
+    property real accB: 1.000
+    property color accentColor: Qt.rgba(accR, accG, accB, 1.0)
 
     function pollTelemetry() {
         var xhr = new XMLHttpRequest();
@@ -34,6 +38,11 @@ PlasmoidItem {
                     if (typeof d.battery === "number") root.batteryPct = d.battery;
                     if (typeof d.has_battery === "boolean") root.hasBattery = d.has_battery;
                     if (typeof d.on_ac === "boolean") root.onAc = d.on_ac;
+                    if (typeof d.base_accent_r === "number") {
+                        root.accR = d.base_accent_r;
+                        root.accG = d.base_accent_g;
+                        root.accB = d.base_accent_b;
+                    }
                     root.loaded = true;
                 } catch (e) {}
             }
@@ -101,13 +110,13 @@ PlasmoidItem {
                 background: Rectangle {
                     radius: 8
                     color: {
-                        if (profBtn.down) return Qt.rgba(142 / 255, 194 / 255, 255 / 255, 0.24);
+                        if (profBtn.down) return Qt.rgba(root.accR, root.accG, root.accB, 0.24);
                         if (profBtn.hovered) return Qt.rgba(255, 255, 255, 0.11);
-                        if (root.profileName === "Performance") return Qt.rgba(142 / 255, 194 / 255, 255 / 255, 0.15);
+                        if (root.profileName === "Performance") return Qt.rgba(root.accR, root.accG, root.accB, 0.15);
                         return Qt.rgba(255, 255, 255, 0.05);
                     }
                     border.width: profBtn.activeFocus ? 1 : 0
-                    border.color: "#8ec2ff"
+                    border.color: root.accentColor
                 }
 
                 contentItem: RowLayout {
@@ -122,7 +131,7 @@ PlasmoidItem {
                             ? "battery-profile-powersave"
                             : (root.profileName === "Performance" ? "battery-profile-performance" : "battery-profile-balanced")
                         color: root.profileName === "Performance"
-                            ? "#8ec2ff"
+                            ? root.accentColor
                             : (root.profileName === "Quiet" ? "#9db0ca" : "#e2eaf6")
                         isMask: true
                     }
@@ -221,7 +230,7 @@ PlasmoidItem {
                     implicitWidth: 15
                     implicitHeight: 15
                     source: root.onAc ? "battery-charging" : (root.batteryPct <= 20 ? "battery-caution" : "battery-good")
-                    color: (!root.onAc && root.batteryPct <= 20) ? "#f5b971" : (root.onAc ? "#8ec2ff" : "#cbd8ec")
+                    color: (!root.onAc && root.batteryPct <= 20) ? "#f5b971" : (root.onAc ? root.accentColor : "#cbd8ec")
                     isMask: true
                 }
 

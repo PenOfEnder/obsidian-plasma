@@ -33,6 +33,7 @@ TMP_FILE = RUNTIME_DIR / "obsidian-telemetry-state.json.tmp"
 ART_FILE = RUNTIME_DIR / "obsidian-media-art.jpg"
 ART_TMP = RUNTIME_DIR / "obsidian-media-art.jpg.tmp"
 AUTO_PERF_STATE = RUNTIME_DIR / "cupertino-auto-perf.json"
+PALETTE_CONF = HOME / ".config" / "obsidian-plasma" / "palette.json"
 
 HAS_ASUSCTL = shutil.which("asusctl") is not None
 HAS_POWERPROFILESCTL = shutil.which("powerprofilesctl") is not None
@@ -291,6 +292,33 @@ def _cycle_power_profile() -> None:
             pass
 
 
+_palette_cache: dict[str, object] = {"mtime": -1.0, "name": "ice", "rgb": DEFAULT_ACCENT}
+
+
+def _read_palette() -> tuple[str, tuple[float, float, float]]:
+    try:
+        if PALETTE_CONF.is_file():
+            mt = PALETTE_CONF.stat().st_mtime
+            if mt != _palette_cache["mtime"]:
+                data = json.loads(PALETTE_CONF.read_text(encoding="utf-8"))
+                rgb = data.get("rgb", list(DEFAULT_ACCENT))
+                if isinstance(rgb, list) and len(rgb) == 3:
+                    _palette_cache["rgb"] = (
+                        max(0.0, min(1.0, float(rgb[0]))),
+                        max(0.0, min(1.0, float(rgb[1]))),
+                        max(0.0, min(1.0, float(rgb[2]))),
+                    )
+                _palette_cache["name"] = str(data.get("name", "ice"))
+                _palette_cache["mtime"] = mt
+        else:
+            _palette_cache["mtime"] = -1.0
+            _palette_cache["name"] = "ice"
+            _palette_cache["rgb"] = DEFAULT_ACCENT
+    except Exception:
+        pass
+    return str(_palette_cache["name"]), _palette_cache["rgb"]  # type: ignore[return-value]
+
+
 def _read_cpu_temp() -> int:
     try:
         for hw in Path("/sys/class/hwmon").glob("hwmon*"):
@@ -547,6 +575,9 @@ def main() -> None:
                 sp_artist = str(_spotify_state["artist"])
                 sp_art_id = str(_spotify_state["art_id"])
                 ar, ag, ab = _spotify_state["accent"]  # type: ignore[misc]
+            pal_name, (br, bg, bb) = _read_palette()
+            if not sp_playing and not sp_title:
+                ar, ag, ab = br, bg, bb
             prof_name = "Quiet" if profile_val < 0.25 else ("Performance" if profile_val > 0.75 else "Balanced")
             payload = {
                 "bass": round(bass, 4),
@@ -566,6 +597,10 @@ def main() -> None:
                 "spotify_title": sp_title,
                 "spotify_artist": sp_artist,
                 "spotify_art_id": sp_art_id,
+                "palette_name": pal_name,
+                "base_accent_r": round(br, 3),
+                "base_accent_g": round(bg, 3),
+                "base_accent_b": round(bb, 3),
                 "accent_r": ar,
                 "accent_g": ag,
                 "accent_b": ab,

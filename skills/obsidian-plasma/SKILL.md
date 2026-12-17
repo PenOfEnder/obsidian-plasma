@@ -70,9 +70,11 @@ journalctl --user -u plasma-plasmashell.service -n 25 --no-pager | grep -iE "obs
 
 When the user asks for visual tweaks, edit the installed files under `~/.local/share/plasma/` (or edit in the repo and re-run `./install.sh`):
 
-- **Change accent color (default `#8ec2ff`):**
-  - Update `DEFAULT_ACCENT` in `~/.local/bin/obsidian-telemetry` (normalized RGB `0.0-1.0`).
-  - Update `#8ec2ff` highlights in `com.obsidian.mediadock/contents/ui/main.qml`, `com.obsidian.sysdock/contents/ui/main.qml`, and `ObsidianGraphiteGlass.colors`.
+- **Switch between built-in color palettes (`ice`, `rose`, `emerald`, `amber`, `ember`):**
+  - Run `obsidian-palette <name>` (or pass `--palette <name>` to `./install.sh`). This updates the KDE color scheme, `~/.config/obsidian-plasma/palette.json`, the live wallpaper default accent, and the floating system dock highlights immediately.
+  - To regenerate the 4K lockscreen in the new palette, re-run `./install.sh --palette <name> --build-lockscreen`.
+- **Use a custom hex accent color:**
+  - Write normalized RGB values into `~/.config/obsidian-plasma/palette.json` (`{"name":"custom","hex":"#...","rgb":[r,g,b]}`).
 - **Tune audio reactivity or terrain look:**
   - Edit `wallpapers/com.obsidian.peaks/contents/ui/obsidianpeaks.frag` and recompile with `qsb-qt6 --glsl "100es,120,150" --hlsl 50 --msl 12 -o obsidianpeaks.frag.qsb obsidianpeaks.frag`.
   - Keep `centerDip` >= `0.075` so mountain peaks stay clear of the centered clock.

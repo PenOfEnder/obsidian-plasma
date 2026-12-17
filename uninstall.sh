@@ -9,6 +9,8 @@ fi
 
 rm -f "$HOME/.config/systemd/user/obsidian-telemetry.service"
 rm -f "$HOME/.local/bin/obsidian-telemetry"
+rm -f "$HOME/.local/bin/obsidian-palette"
+rm -rf "$HOME/.config/obsidian-plasma"
 
 for wp in com.obsidian.peaks com.obsidian.caustics com.obsidian.liquidglass; do
   rm -rf "$HOME/.local/share/plasma/wallpapers/$wp"
@@ -18,7 +20,7 @@ for pl in com.obsidian.editorialclock com.obsidian.mediadock com.obsidian.sysdoc
   rm -rf "$HOME/.local/share/plasma/plasmoids/$pl"
 done
 
-rm -f "$HOME/.local/share/color-schemes/ObsidianGraphiteGlass.colors"
+rm -f "$HOME"/.local/share/color-schemes/Obsidian*Glass.colors
 rm -rf "$HOME/.local/share/plasma/desktoptheme/ObsidianGraphite-Plasma"
 
 if command -v systemctl >/dev/null 2>&1; then
