@@ -117,9 +117,25 @@ WallpaperItem {
                     if (typeof d.spotify_title === "string") spotifyTitle = d.spotify_title;
                     if (typeof d.spotify_artist === "string") spotifyArtist = d.spotify_artist;
                     if (typeof d.spotify_art_id === "string") spotifyArtId = d.spotify_art_id;
-                    if (typeof d.accent_r === "number") targetAccentR = d.accent_r;
-                    if (typeof d.accent_g === "number") targetAccentG = d.accent_g;
-                    if (typeof d.accent_b === "number") targetAccentB = d.accent_b;
+                    if (typeof d.accent_r === "number") {
+                        var useSpotify = root.enableSpotifyColor && (root.spotifyPlaying || root.spotifyTitle.length > 0);
+                        if (useSpotify) {
+                            targetAccentR = d.accent_r;
+                            targetAccentG = d.accent_g;
+                            targetAccentB = d.accent_b;
+                        } else if (typeof d.base_accent_r === "number") {
+                            targetAccentR = d.base_accent_r;
+                            targetAccentG = d.base_accent_g;
+                            targetAccentB = d.base_accent_b;
+                        } else {
+                            targetAccentR = d.accent_r;
+                            targetAccentG = d.accent_g;
+                            targetAccentB = d.accent_b;
+                        }
+                        if (root.paused) {
+                            shader.uSpotifyAccent = Qt.vector4d(targetAccentR, targetAccentG, targetAccentB, 1.0);
+                        }
+                    }
                 } catch (e) {
                 }
             }
@@ -129,9 +145,9 @@ WallpaperItem {
 
     Timer {
         id: telemetryTimer
-        interval: lowBatteryThrottle ? 250 : 50
+        interval: root.paused ? 1500 : (lowBatteryThrottle ? 250 : 50)
         repeat: true
-        running: !root.paused && (root.enableAudio || root.enableSystem || root.enableTimeBattery)
+        running: root.enableAudio || root.enableSystem || root.enableTimeBattery
         triggeredOnStart: true
         onTriggered: root.pollTelemetry()
     }
@@ -200,9 +216,9 @@ WallpaperItem {
                 newP
             );
 
-            // Smooth ~1.2s transition to live Spotify album accent color
-            var spBlend = Math.min(1.0, dt * 2.2);
-            var targetMix = (root.enableSpotifyColor && (root.spotifyPlaying || root.spotifyTitle.length > 0)) ? 0.88 : 0.0;
+            // Smooth transition to live palette or Spotify album accent color
+            var spBlend = Math.min(1.0, dt * 3.0);
+            var targetMix = 1.0;
             shader.uSpotifyAccent = Qt.vector4d(
                 shader.uSpotifyAccent.x + (root.targetAccentR - shader.uSpotifyAccent.x) * spBlend,
                 shader.uSpotifyAccent.y + (root.targetAccentG - shader.uSpotifyAccent.y) * spBlend,
@@ -232,7 +248,7 @@ WallpaperItem {
         property real uIntensity: root.intensity
         property vector2d uResolution: Qt.vector2d(width, height)
         property vector2d uMouse: Qt.vector2d(0.5, 0.5)
-        property vector4d uSpotifyAccent: Qt.vector4d(0.557, 0.761, 1.0, 0.0)
+        property vector4d uSpotifyAccent: Qt.vector4d(0.557, 0.761, 1.0, 1.0)
         property vector4d uMouseVel: Qt.vector4d(0.0, 0.0, 0.0, 0.0)
     }
 

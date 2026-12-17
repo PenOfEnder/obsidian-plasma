@@ -1,0 +1,12 @@
+[Unit]
+Description=Obsidian Plasma Smooth Keyboard RGB Gradient (ASUS TUF/ROG)
+After=graphical-session.target
+
+[Service]
+ExecStart=%h/.local/bin/obsidian-kbd-rgb
+Restart=on-failure
+RestartSec=3
+Nice=15
+
+[Install]
+WantedBy=graphical-session.target

@@ -1,0 +1,40 @@
+format = """
+[░▒▓](#1c2331)\
+[  ](#bg:#1c2331 fg:#f2f6fc)\
+[](bg:#232c3e fg:#1c2331)\
+$directory\
+[](bg:#334866 fg:#232c3e)\
+$git_branch\
+$git_status\
+[](fg:#334866 bg:#141925)\
+$cmd_duration\
+[ ](fg:#141925)\
+$line_break\
+$character"""
+
+add_newline = true
+
+[directory]
+style = "bg:#232c3e fg:#f2f6fc bold"
+format = "[ $path ]($style)"
+truncation_length = 3
+truncation_symbol = "…/"
+
+[git_branch]
+symbol = ""
+style = "bg:#334866 fg:#e4ecf8"
+format = "[ $symbol $branch ]($style)"
+
+[git_status]
+style = "bg:#334866 fg:#f9e2af"
+format = "[$all_status$ahead_behind ]($style)"
+
+[cmd_duration]
+min_time = 1500
+style = "bg:#141925 fg:#9fb0c9"
+format = "[  $duration ]($style)"
+
+[character]
+success_symbol = "[❯](bold #9ab6da)"
+error_symbol = "[❯](bold #f38ba8)"
+vimcmd_symbol = "[❮](bold #7aa2cf)"

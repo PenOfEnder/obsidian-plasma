@@ -65,25 +65,21 @@ void main() {
     vec2 mouseOffset = (uMouse - vec2(0.5, 0.5)) * 0.055 * uIntensity;
     vec2 p = uv + mouseOffset * vec2(1.0, 0.75);
 
-    // Thermal profile accent tinting: Quiet (cool slate) -> Balanced (#8ec2ff) -> Performance (electric cyan-ice)
-    vec3 colQuiet = vec3(0.42, 0.57, 0.78);
-    vec3 colBal   = vec3(0.557, 0.761, 1.000); // #8ec2ff
-    vec3 colPerf  = vec3(0.46, 0.85, 1.00);
-    vec3 accent = (uProfile < 0.5)
-        ? mix(colQuiet, colBal, uProfile * 2.0)
-        : mix(colBal, colPerf, (uProfile - 0.5) * 2.0);
-    accent = mix(accent, uSpotifyAccent.rgb, clamp(uSpotifyAccent.a, 0.0, 1.0));
+    // Fully palette-adaptive obsidian accent (Ice, Rose, Emerald, Amber, Ember, or live MPRIS accent)
+    vec3 palAccent = mix(vec3(0.557, 0.761, 1.000), uSpotifyAccent.rgb, clamp(uSpotifyAccent.a, 0.0, 1.0));
+    float profBoost = mix(0.86, 1.12, clamp(uProfile, 0.0, 1.0));
+    vec3 accent = clamp(palAccent * profBoost, 0.0, 1.0);
 
     // Night factor deepens abyssal vignette slightly
     float nightDim = mix(1.0, 0.78, clamp(uNight, 0.0, 1.0));
 
-    // 1. Deep Nordic Gunmetal base atmosphere
+    // 1. Deep Obsidian base atmosphere tinted by active palette
     vec2 centerClock = vec2(0.50, 0.36) + mouseOffset * 0.4;
     vec2 dClock = (uv - centerClock) * vec2(aspect, 1.0);
     float distClock = length(dClock);
 
-    vec3 bgDeep = vec3(0.031, 0.045, 0.075);   // #080b13
-    vec3 bgMid  = vec3(0.068, 0.098, 0.155);   // #111927
+    vec3 bgDeep = mix(vec3(0.020, 0.020, 0.024), accent * 0.11, 0.70);
+    vec3 bgMid  = mix(vec3(0.048, 0.048, 0.052), accent * 0.26, 0.78);
     vec3 col = mix(bgMid, bgDeep, smoothstep(0.05, 1.05, length((uv - vec2(0.5, 0.45)) * vec2(aspect * 0.75, 1.0))));
     col *= nightDim;
 
@@ -130,7 +126,11 @@ void main() {
 
         // Internal glass refraction shading (darker shadow trough + crisp center sheen)
         float normY = clamp(dy / max(0.001, ht), -1.0, 1.0);
-        vec3 glassBody = mix(vec3(0.025, 0.036, 0.062), vec3(0.095, 0.145, 0.225), pow(1.0 - abs(normY), 2.2));
+        vec3 glassBody = mix(
+            mix(vec3(0.020, 0.020, 0.024), accent * 0.10, 0.60),
+            mix(vec3(0.056, 0.056, 0.062), accent * 0.34, 0.76),
+            pow(1.0 - abs(normY), 2.2)
+        );
         // Subtle iridescent wave light modulated by slope
         float slopeSheen = clamp(0.5 + slp * 0.85, 0.0, 1.0);
         glassBody += accent * (0.07 + 0.10 * uTreble * uIntensity) * slopeSheen * (1.0 - abs(normY));

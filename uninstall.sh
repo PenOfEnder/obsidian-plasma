@@ -5,11 +5,15 @@ echo "==> Uninstalling Obsidian Plasma..."
 
 if command -v systemctl >/dev/null 2>&1; then
   systemctl --user disable --now obsidian-telemetry.service 2>/dev/null || true
+  systemctl --user disable --now obsidian-kbd-rgb.service 2>/dev/null || true
 fi
 
 rm -f "$HOME/.config/systemd/user/obsidian-telemetry.service"
+rm -f "$HOME/.config/systemd/user/obsidian-kbd-rgb.service"
 rm -f "$HOME/.local/bin/obsidian-telemetry"
+rm -f "$HOME/.local/bin/obsidian-kbd-rgb"
 rm -f "$HOME/.local/bin/obsidian-palette"
+rm -f "$HOME/.local/bin/obsidian-peaks-render"
 rm -rf "$HOME/.config/obsidian-plasma"
 
 for wp in com.obsidian.peaks com.obsidian.caustics com.obsidian.liquidglass; do

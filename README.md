@@ -34,13 +34,14 @@ Designed to work both via a standard `./install.sh` script and through any AI co
   * `com.obsidian.sysdock`: Floating bottom-left telemetry dock with clickable power profile switcher (`asusctl` or `powerprofilesctl`), GPU/CPU temperatures (NVIDIA, AMD, Intel), and battery status. Automatically hides unsupported sections on desktops.
 * **Telemetry Daemon (`daemon/`)**
   * `obsidian-telemetry`: Lightweight Python daemon (~40 MB RAM) serving `http://127.0.0.1:38421/state.json` for audio spectrum, MPRIS accent color, temps, battery, and power profile switching.
-* **Color Palettes & Theme (`themes/`, `tools/`)**
+* **Color Palettes & Full-Stack Sync (`themes/`, `tools/`, `daemon/`)**
   * 5 curated dark obsidian palettes switchable live via `obsidian-palette <name>` or `./install.sh --palette <name>`:
     * `ice`: Ice Blue (`#8ec2ff`) on Nordic Gunmetal (`ObsidianGraphiteGlass`)
     * `rose`: Rose Quartz (`#f29cb8`) on Obsidian Plum (`ObsidianRoseGlass`)
     * `emerald`: Emerald Mist (`#6fd8a8`) on Pine Obsidian (`ObsidianEmeraldGlass`)
     * `amber`: Amber Gold (`#f4c15d`) on Warm Charcoal (`ObsidianAmberGlass`)
     * `ember`: Burnt Ember (`#f28c52`) on Volcanic Obsidian (`ObsidianEmberGlass`)
+  * Switching palette automatically adapts all 3 GLSL shaders, Plasma docks/menus, Kvantum/Qt apps (including Dolphin), GTK3/GTK4 apps, Kitty, Konsole, Starship prompt, Obsidian note vaults, 4K lockscreen wallpaper, and (on ASUS TUF/ROG laptops) the smooth keyboard RGB gradient (`daemon/obsidian-kbd-rgb`).
   * `ObsidianGraphite-Plasma` desktop theme.
   * `tools/render_obsidian_peaks_4k.c`: Fast C renderer that generates a static 4K (`3840x2160`) PNG matching the live shader and chosen palette for `kscreenlocker` and login screens.
 

@@ -110,18 +110,14 @@ void main() {
     vec2 p = (uv - vec2(0.5, 0.5)) * vec2(aspect, 1.0) + parallax * vec2(1.0, 0.75);
     vec2 mouseP = (uMouse - vec2(0.5, 0.5)) * vec2(aspect, 1.0) + parallax * vec2(1.0, 0.75);
 
-    // Thermal profile + Spotify live accent palette
-    vec3 colQuiet = vec3(0.40, 0.56, 0.80);
-    vec3 colBal   = vec3(0.557, 0.761, 1.000); // #8ec2ff
-    vec3 colPerf  = vec3(0.42, 0.88, 1.00);
-    vec3 accent = (uProfile < 0.5)
-        ? mix(colQuiet, colBal, uProfile * 2.0)
-        : mix(colBal, colPerf, (uProfile - 0.5) * 2.0);
-    accent = mix(accent, uSpotifyAccent.rgb, clamp(uSpotifyAccent.a, 0.0, 1.0));
+    // Fully palette-adaptive obsidian accent (Ice, Rose, Emerald, Amber, Ember, or live MPRIS accent)
+    vec3 palAccent = mix(vec3(0.557, 0.761, 1.000), uSpotifyAccent.rgb, clamp(uSpotifyAccent.a, 0.0, 1.0));
+    float profBoost = mix(0.86, 1.12, clamp(uProfile, 0.0, 1.0));
+    vec3 accent = clamp(palAccent * profBoost, 0.0, 1.0);
 
-    // Complementary cool rim color for subtle prism dispersion
-    vec3 accentCool = mix(accent.gbr, vec3(0.68, 0.84, 1.0), 0.55);
-    vec3 accentWarm = mix(accent.brg, vec3(0.95, 0.86, 1.0), 0.45);
+    // Subtle complementary rim tints derived from active accent
+    vec3 accentCool = mix(accent, vec3(0.95, 0.96, 1.0), 0.30);
+    vec3 accentWarm = mix(accent, vec3(1.0, 0.93, 0.96), 0.35);
 
     float nightDim = mix(1.0, 0.78, clamp(uNight, 0.0, 1.0));
     float t = uTime;
@@ -135,9 +131,9 @@ void main() {
     vec3 N = normalize(vec3((h0 - hx) / eps * 0.48, (h0 - hy) / eps * 0.48, 1.0));
     vec3 V = vec3(0.0, 0.0, 1.0);
 
-    // 1. Deep Obsidian base atmosphere
-    vec3 bgDeep = vec3(0.020, 0.028, 0.048); // #05070c
-    vec3 bgMid  = vec3(0.052, 0.076, 0.125); // #0d1320
+    // 1. Deep Obsidian base atmosphere tinted by active palette
+    vec3 bgDeep = mix(vec3(0.018, 0.018, 0.020), accent * 0.095, 0.68);
+    vec3 bgMid  = mix(vec3(0.044, 0.044, 0.048), accent * 0.24, 0.76);
     float vignette = smoothstep(0.05, 1.15, length((uv - vec2(0.5, 0.44)) * vec2(aspect * 0.75, 1.0)));
     vec3 col = mix(bgMid, bgDeep, vignette) * nightDim;
 
@@ -150,7 +146,7 @@ void main() {
     float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.2);
 
     // Deep obsidian glass body shading
-    vec3 glassTint = mix(vec3(0.022, 0.032, 0.056), accent * 0.28, clamp(h0 * 1.1, 0.0, 1.0));
+    vec3 glassTint = mix(mix(vec3(0.018, 0.018, 0.022), accent * 0.10, 0.60), accent * 0.34, clamp(h0 * 1.1, 0.0, 1.0));
     col = mix(col, glassTint, 0.65);
     col += accent * diffKey * (0.10 + 0.14 * bass + 0.07 * uCpu) * uIntensity;
 

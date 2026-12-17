@@ -99,17 +99,30 @@ else
   echo "    Note: qsb not found, using bundled .qsb shader binaries"
 fi
 
-# 4. Install & enable telemetry daemon + palette switcher
+# 4. Install & enable telemetry daemon + palette switcher (+ optional ASUS RGB daemon)
 install -m 0755 "$REPO_DIR/daemon/obsidian-telemetry" "$HOME/.local/bin/obsidian-telemetry"
 install -m 0755 "$REPO_DIR/tools/set-palette.sh" "$HOME/.local/bin/obsidian-palette"
 install -m 0644 "$REPO_DIR/daemon/obsidian-telemetry.service" "$HOME/.config/systemd/user/obsidian-telemetry.service"
 
+if [ -d "/sys/class/leds/asus::kbd_backlight" ]; then
+  install -m 0755 "$REPO_DIR/daemon/obsidian-kbd-rgb" "$HOME/.local/bin/obsidian-kbd-rgb"
+  install -m 0644 "$REPO_DIR/daemon/obsidian-kbd-rgb.service" "$HOME/.config/systemd/user/obsidian-kbd-rgb.service"
+fi
+
 if command -v systemctl >/dev/null 2>&1; then
   systemctl --user daemon-reload
   systemctl --user enable --now obsidian-telemetry.service || echo "    Warning: could not start obsidian-telemetry.service (no user systemd session?)"
+  if [ -f "$HOME/.config/systemd/user/obsidian-kbd-rgb.service" ]; then
+    systemctl --user enable --now obsidian-kbd-rgb.service || true
+  fi
 fi
 
-# 5. Apply color scheme and Plasma theme
+# 5. Compile fast 4K lockscreen renderer binary if gcc is available
+if command -v gcc >/dev/null 2>&1; then
+  gcc -O3 -o "$HOME/.local/bin/obsidian-peaks-render" "$REPO_DIR/tools/render_obsidian_peaks_4k.c" -lm || true
+fi
+
+# 6. Apply color scheme, Plasma theme, and optional 4K lockscreen
 if [ "$NO_THEME" -eq 0 ]; then
   "$HOME/.local/bin/obsidian-palette" "$PALETTE" || true
   if command -v plasma-apply-desktoptheme >/dev/null 2>&1; then
@@ -117,31 +130,12 @@ if [ "$NO_THEME" -eq 0 ]; then
   fi
 fi
 
-# 6. Optional: compile and render 4K lockscreen wallpaper
 if [ "$BUILD_LOCKSCREEN" -eq 1 ]; then
-  if command -v gcc >/dev/null 2>&1; then
-    echo "    Rendering 4K Obsidian Peaks lockscreen wallpaper ($PALETTE)..."
-    mkdir -p "$HOME/Pictures/Wallpapers"
-    TMP_BIN="$(mktemp /tmp/obsidian-peaks-render.XXXXXX)"
-    TMP_PPM="$(mktemp /tmp/obsidian-peaks-4k.XXXXXX.ppm)"
-    OUT_PNG="$HOME/Pictures/Wallpapers/ObsidianPeaks4K.png"
-    gcc -O3 -o "$TMP_BIN" "$REPO_DIR/tools/render_obsidian_peaks_4k.c" -lm
-    # shellcheck disable=SC2086
-    "$TMP_BIN" "$TMP_PPM" $PAL_RGB
-    if python3 -c "from PIL import Image; Image.open('$TMP_PPM').save('$OUT_PNG', optimize=True)" 2>/dev/null; then
-      :
-    elif command -v ffmpeg >/dev/null 2>&1; then
-      ffmpeg -y -loglevel error -i "$TMP_PPM" "$OUT_PNG"
-    else
-      mv "$TMP_PPM" "${OUT_PNG%.png}.ppm"
-      OUT_PNG="${OUT_PNG%.png}.ppm"
-    fi
-    rm -f "$TMP_BIN" "$TMP_PPM"
-    if command -v kwriteconfig6 >/dev/null 2>&1; then
-      kwriteconfig6 --file kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General --key Image "file://$OUT_PNG"
-    fi
+  OUT_PNG="$HOME/Pictures/Wallpapers/ObsidianPeaks4K.png"
+  if [ -f "$OUT_PNG" ] && command -v kwriteconfig6 >/dev/null 2>&1; then
+    kwriteconfig6 --file kscreenlockerrc --group Greeter --group Wallpaper --group org.kde.image --group General --key Image "file://$OUT_PNG"
     echo "    Lockscreen updated: $OUT_PNG"
-  else
+  elif [ ! -x "$HOME/.local/bin/obsidian-peaks-render" ]; then
     echo "    Warning: gcc not found, skipping 4K lockscreen render"
   fi
 fi

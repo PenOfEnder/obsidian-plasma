@@ -264,7 +264,211 @@ if konsole.is_file():
         r, g, b = rgb(c)
         ks = re.sub(rf"(\[{re.escape(sec)}\]\nColor=)[0-9,]+", rf"\g<1>{r},{g},{b}", ks)
     konsole.write_text(ks, encoding="utf-8")
+
+# Starship prompt
+starship = home / ".config/starship.toml"
+if starship.is_file():
+    starship.write_text(
+        'format = """\n'
+        f'[░▒▓]({alt})\\\n'
+        f'[  ](#bg:{alt} fg:{txt})\\\n'
+        f'[](bg:{btn} fg:{alt})\\\n'
+        '$directory\\\n'
+        f'[](bg:{sel} fg:{btn})\\\n'
+        '$git_branch\\\n'
+        '$git_status\\\n'
+        f'[](fg:{sel} bg:{base})\\\n'
+        '$cmd_duration\\\n'
+        f'[ ](fg:{base})\\\n'
+        '$line_break\\\n'
+        '$character"""\n\n'
+        'add_newline = true\n\n'
+        '[directory]\n'
+        f'style = "bg:{btn} fg:{txt} bold"\n'
+        'format = "[ $path ]($style)"\n'
+        'truncation_length = 3\n'
+        'truncation_symbol = "…/"\n\n'
+        '[git_branch]\n'
+        'symbol = ""\n'
+        f'style = "bg:{sel} fg:{txt}"\n'
+        'format = "[ $symbol $branch ]($style)"\n\n'
+        '[git_status]\n'
+        f'style = "bg:{sel} fg:{bright}"\n'
+        'format = "[$all_status$ahead_behind ]($style)"\n\n'
+        '[cmd_duration]\n'
+        'min_time = 1500\n'
+        f'style = "bg:{base} fg:{muted}"\n'
+        'format = "[  $duration ]($style)"\n\n'
+        '[character]\n'
+        f'success_symbol = "[❯](bold {top_rim})"\n'
+        'error_symbol = "[❯](bold #f38ba8)"\n'
+        f'vimcmd_symbol = "[❮](bold {hx})"\n',
+        encoding="utf-8",
+    )
+
+# Obsidian vaults CSS snippet (if user uses Obsidian)
+import colorsys, json as _json
+r_ac, g_ac, b_ac = rgb(hx)
+r_tr, g_tr, b_tr = rgb(top_rim)
+r_br, g_br, b_br = rgb(bright)
+h_ac, l_ac, s_ac = colorsys.rgb_to_hls(r_ac / 255.0, g_ac / 255.0, b_ac / 255.0)
+obs_css = f"""/* Obsidian Plasma Tactile Glass ({pal}) */
+
+:root {{
+  --font-interface-theme: "Outfit", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-text-theme: "Outfit", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-monospace-theme: "IBM Plex Mono", "JetBrains Mono", monospace;
+  --radius-s: 6px;
+  --radius-m: 9px;
+  --radius-l: 12px;
+}}
+
+.theme-dark {{
+  --background-primary: {win};
+  --background-primary-alt: {base};
+  --background-secondary: {base};
+  --background-secondary-alt: {win_in};
+  --background-modifier-hover: rgba({r_ac}, {g_ac}, {b_ac}, 0.14);
+  --background-modifier-active-hover: rgba({r_ac}, {g_ac}, {b_ac}, 0.22);
+  --background-modifier-border: {side};
+  --background-modifier-border-hover: {top_rim};
+  --background-modifier-border-focus: {hx};
+  --background-modifier-form-field: {win_in};
+
+  --accent-h: {round(h_ac * 360)};
+  --accent-s: {round(s_ac * 100)}%;
+  --accent-l: {round(l_ac * 100)}%;
+  --interactive-normal: {btn};
+  --interactive-hover: {alt};
+  --interactive-accent: {sel};
+  --interactive-accent-hover: {hx};
+  --text-normal: {txt};
+  --text-muted: {muted};
+  --text-faint: {side};
+  --text-accent: {hx};
+  --text-accent-hover: {bright};
+  --text-on-accent: #ffffff;
+  --text-selection: rgba({r_ac}, {g_ac}, {b_ac}, 0.30);
+
+  --titlebar-background: {win_in};
+  --titlebar-background-focused: {win};
+  --tab-background-active: {alt};
+  --tab-container-background: {win_in};
+  --ribbon-background: {win_in};
+  --ribbon-background-collapsed: {win_in};
+  --code-background: {base};
+  --blockquote-border-color: {hx};
+  --hr-color: {side};
+  --scrollbar-bg: transparent;
+  --scrollbar-thumb-bg: rgba({r_tr}, {g_tr}, {b_tr}, 0.28);
+  --scrollbar-active-thumb-bg: rgba({r_br}, {g_br}, {b_br}, 0.50);
+}}
+
+.theme-dark .modal,
+.theme-dark .prompt,
+.theme-dark .menu,
+.theme-dark .suggestion-container {{
+  background-color: {win};
+  border: 1px solid {side};
+  border-top-color: {top_rim};
+  border-bottom-color: {win_in};
+  border-radius: 12px;
+  box-shadow: inset 0 1px 0 rgba({r_br}, {g_br}, {b_br}, 0.30), 0 20px 48px rgba(0, 0, 0, 0.72);
+}}
+
+.theme-dark button:not(.clickable-icon) {{
+  background-image: none;
+  background-color: {btn};
+  border: 1px solid rgba({r_sb}, {g_sb}, {b_sb}, 0.7);
+  border-top-color: {top_rim};
+  border-bottom-color: {win_in};
+  box-shadow: inset 0 1px 0 rgba({r_br}, {g_br}, {b_br}, 0.28), 0 3px 8px rgba(0, 0, 0, 0.65);
+}}
+
+.theme-dark button.mod-cta {{
+  background-color: {sel};
+  border: 1px solid rgba({r_br}, {g_br}, {b_br}, 0.55);
+  border-top-color: {bright};
+  border-bottom-color: {win_in};
+  color: #ffffff;
+}}
+
+.theme-dark button.mod-cta:hover {{
+  background-color: {hx};
+}}
+
+.theme-dark input[type="text"],
+.theme-dark input[type="search"],
+.theme-dark .prompt-input {{
+  background-color: {win_in};
+  border: 1px solid rgba(0, 0, 0, 0.7);
+  border-bottom-color: rgba({r_tr}, {g_tr}, {b_tr}, 0.38);
+}}
+
+.theme-dark .workspace-tab-header.is-active {{
+  border-top: 1px solid {top_rim};
+}}
+
+.theme-dark pre,
+.theme-dark .markdown-rendered pre {{
+  background-color: {base};
+  border: 1px solid {side};
+  border-top-color: rgba({r_tr}, {g_tr}, {b_tr}, 0.35);
+  border-radius: 9px;
+}}
+
+.theme-dark .markdown-rendered h1,
+.theme-dark .markdown-rendered h2,
+.theme-dark .markdown-rendered h3 {{
+  color: {txt};
+  letter-spacing: -0.015em;
+}}
+
+.theme-dark ::-webkit-scrollbar {{
+  width: 6px;
+  height: 6px;
+}}
+
+.theme-dark ::-webkit-scrollbar-thumb {{
+  border-radius: 999px;
+}}
+"""
+for obs_json in (
+    home / ".config/obsidian/obsidian.json",
+    home / ".var/app/md.obsidian.Obsidian/config/obsidian/obsidian.json",
+):
+    if not obs_json.is_file():
+        continue
+    try:
+        vdata = _json.loads(obs_json.read_text(encoding="utf-8"))
+        for vinfo in vdata.get("vaults", {}).values():
+            vp = Path(vinfo.get("path", ""))
+            sdir = vp / ".obsidian/snippets"
+            if not sdir.is_dir():
+                continue
+            for sname in ("cupertino-graphite-glass.css", "obsidian-plasma.css"):
+                sf = sdir / sname
+                if sf.is_file():
+                    sf.write_text(obs_css, encoding="utf-8")
+    except Exception:
+        pass
 PY
+
+# 4. Regenerate 4K static lockscreen wallpaper if renderer binary is installed
+if [ -x "$HOME/.local/bin/obsidian-peaks-render" ]; then
+  RGB_SPACE="${RGB//,/}"
+  TMP_PPM="$(mktemp /tmp/obsidian-peaks-4k.XXXXXX.ppm)"
+  OUT_PNG="$HOME/Pictures/Wallpapers/ObsidianPeaks4K.png"
+  mkdir -p "$HOME/Pictures/Wallpapers"
+  # shellcheck disable=SC2086
+  "$HOME/.local/bin/obsidian-peaks-render" "$TMP_PPM" $RGB_SPACE
+  if python3 -c "from PIL import Image; Image.open('$TMP_PPM').save('$OUT_PNG', optimize=True)" 2>/dev/null; then
+    :
+  elif command -v ffmpeg >/dev/null 2>&1; then
+    ffmpeg -y -loglevel error -i "$TMP_PPM" "$OUT_PNG"
+  fi
+  rm -f "$TMP_PPM"
+fi
 
 # 4. Reload Plasma desktop theme & KWin so docks/menus/borders repaint immediately
 if command -v kreadconfig6 >/dev/null 2>&1 && command -v plasma-apply-desktoptheme >/dev/null 2>&1; then
