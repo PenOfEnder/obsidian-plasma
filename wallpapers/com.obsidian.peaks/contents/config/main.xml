@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0
+      http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+  <kcfgfile name=""/>
+  <group name="General">
+    <entry name="enableAudio" type="Bool">
+      <default>true</default>
+    </entry>
+    <entry name="enableSystem" type="Bool">
+      <default>true</default>
+    </entry>
+    <entry name="enableCursor" type="Bool">
+      <default>true</default>
+    </entry>
+    <entry name="enableTimeBattery" type="Bool">
+      <default>true</default>
+    </entry>
+    <entry name="pauseOnMaximized" type="Bool">
+      <default>true</default>
+    </entry>
+    <entry name="enableSpotifyColor" type="Bool">
+      <default>true</default>
+    </entry>
+    <entry name="showSpotifyPill" type="Bool">
+      <default>false</default>
+    </entry>
+    <entry name="intensity" type="Double">
+      <default>1.0</default>
+    </entry>
+  </group>
+</kcfg>

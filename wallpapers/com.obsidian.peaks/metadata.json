@@ -1,0 +1,17 @@
+{
+    "KPackageStructure": "Plasma/Wallpaper",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Cupertino Studio"
+            }
+        ],
+        "Category": "Graphics",
+        "Description": "Procedural obsidian alpine ridges reacting to live audio, cursor movement, MPRIS accent color, CPU load, and power profile.",
+        "Icon": "preferences-desktop-wallpaper",
+        "Id": "com.obsidian.peaks",
+        "License": "GPL-3.0",
+        "Name": "Obsidian Peaks"
+    },
+    "X-KDE-ParentApp": "org.kde.plasmashell"
+}

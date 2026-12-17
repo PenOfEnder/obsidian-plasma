@@ -1,0 +1,19 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Obsidian Studio"
+            }
+        ],
+        "Category": "Multimedia",
+        "Description": "Floating MPRIS2 media dock with album art, transport controls, accent progress bar, and scroll volume.",
+        "EnabledByDefault": true,
+        "Icon": "media-playback-start",
+        "Id": "com.obsidian.mediadock",
+        "License": "GPL-3.0",
+        "Name": "Obsidian Media Dock",
+        "Version": "1.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

@@ -1,0 +1,336 @@
+import QtQuick
+import org.kde.plasma.plasmoid
+import org.kde.taskmanager as TaskManager
+
+WallpaperItem {
+    id: root
+
+    accentColor: "#8ec2ff"
+
+    property bool enableAudio: Boolean(root.configuration.enableAudio)
+    property bool enableSystem: Boolean(root.configuration.enableSystem)
+    property bool enableCursor: Boolean(root.configuration.enableCursor)
+    property bool enableTimeBattery: Boolean(root.configuration.enableTimeBattery)
+    property bool pauseOnMaximized: Boolean(root.configuration.pauseOnMaximized)
+    property bool enableSpotifyColor: Boolean(root.configuration.enableSpotifyColor)
+    property bool showSpotifyPill: Boolean(root.configuration.showSpotifyPill)
+    property real intensity: Number(root.configuration.intensity || 1.0)
+
+    property real targetBass: 0.0
+    property real targetMid: 0.0
+    property real targetTreble: 0.0
+    property real targetCpu: 0.1
+    property real targetProfile: 0.5
+    property real targetNight: 0.35
+    property real batteryPct: 100
+    property bool onAc: true
+
+    property bool spotifyPlaying: false
+    property string spotifyTitle: ""
+    property string spotifyArtist: ""
+    property string spotifyArtId: ""
+    property real targetAccentR: 0.557
+    property real targetAccentG: 0.761
+    property real targetAccentB: 1.000
+
+    property real targetMouseX: 0.5
+    property real targetMouseY: 0.5
+    property bool mouseActive: false
+
+    property bool hasCoveringWindow: false
+
+    TaskManager.VirtualDesktopInfo {
+        id: vdInfo
+    }
+
+    TaskManager.ActivityInfo {
+        id: activityInfo
+    }
+
+    TaskManager.TasksModel {
+        id: tasksModel
+        sortMode: TaskManager.TasksModel.SortVirtualDesktop
+        groupMode: TaskManager.TasksModel.GroupDisabled
+        activity: activityInfo.currentActivity
+        filterByActivity: true
+        filterMinimized: true
+
+        onCountChanged: Qt.callLater(root.updateWindowCoverage)
+        onDataChanged: Qt.callLater(root.updateWindowCoverage)
+        onRowsInserted: Qt.callLater(root.updateWindowCoverage)
+        onRowsRemoved: Qt.callLater(root.updateWindowCoverage)
+
+        Component.onCompleted: {
+            if (tasksModel.hasOwnProperty("filterByCurrentVirtualDesktop")) {
+                tasksModel.filterByCurrentVirtualDesktop = true;
+            } else {
+                tasksModel.virtualDesktop = Qt.binding(function() {
+                    return vdInfo.currentDesktop;
+                });
+                tasksModel.filterByVirtualDesktop = true;
+            }
+        }
+    }
+
+    function updateWindowCoverage() {
+        var covered = false;
+        for (var i = 0; i < tasksModel.count; i++) {
+            var idx = tasksModel.index(i, 0);
+            var isWin = tasksModel.data(idx, TaskManager.AbstractTasksModel.IsWindow);
+            if (!isWin) continue;
+            var isMin = tasksModel.data(idx, TaskManager.AbstractTasksModel.IsMinimized);
+            if (isMin) continue;
+            var isMax = tasksModel.data(idx, TaskManager.AbstractTasksModel.IsMaximized);
+            var isFs  = tasksModel.data(idx, TaskManager.AbstractTasksModel.IsFullScreen);
+            if (isMax || isFs) {
+                covered = true;
+                break;
+            }
+        }
+        hasCoveringWindow = covered;
+    }
+
+    readonly property bool paused: pauseOnMaximized && hasCoveringWindow
+    readonly property bool lowBatteryThrottle: enableTimeBattery && !onAc && batteryPct <= 25
+
+    function pollTelemetry() {
+        var xhr = new XMLHttpRequest();
+        xhr.open("GET", "http://127.0.0.1:38421/state.json");
+        xhr.onreadystatechange = function() {
+            if (xhr.readyState === XMLHttpRequest.DONE && (xhr.status === 200 || xhr.status === 0)) {
+                if (!xhr.responseText || xhr.responseText.length < 2) return;
+                try {
+                    var d = JSON.parse(xhr.responseText);
+                    if (typeof d.bass === "number") targetBass = d.bass;
+                    if (typeof d.mid === "number") targetMid = d.mid;
+                    if (typeof d.treble === "number") targetTreble = d.treble;
+                    if (typeof d.cpu === "number") targetCpu = d.cpu;
+                    if (typeof d.profile === "number") targetProfile = d.profile;
+                    if (typeof d.night === "number") targetNight = d.night;
+                    if (typeof d.battery === "number") batteryPct = d.battery;
+                    if (typeof d.on_ac === "boolean") onAc = d.on_ac;
+                    if (typeof d.spotify_playing === "boolean") spotifyPlaying = d.spotify_playing;
+                    if (typeof d.spotify_title === "string") spotifyTitle = d.spotify_title;
+                    if (typeof d.spotify_artist === "string") spotifyArtist = d.spotify_artist;
+                    if (typeof d.spotify_art_id === "string") spotifyArtId = d.spotify_art_id;
+                    if (typeof d.accent_r === "number") targetAccentR = d.accent_r;
+                    if (typeof d.accent_g === "number") targetAccentG = d.accent_g;
+                    if (typeof d.accent_b === "number") targetAccentB = d.accent_b;
+                } catch (e) {
+                }
+            }
+        };
+        xhr.send();
+    }
+
+    Timer {
+        id: telemetryTimer
+        interval: lowBatteryThrottle ? 250 : 33
+        repeat: true
+        running: !root.paused && (root.enableAudio || root.enableSystem || root.enableTimeBattery)
+        triggeredOnStart: true
+        onTriggered: root.pollTelemetry()
+    }
+
+    FrameAnimation {
+        id: frameAnim
+        running: !root.paused
+        property real accumDt: 0.0
+        onTriggered: {
+            var dt = Math.min(0.05, frameTime);
+            if (root.lowBatteryThrottle) {
+                accumDt += dt;
+                if (accumDt < 0.05) return;
+                dt = accumDt;
+                accumDt = 0.0;
+            }
+
+            var attackBlend = Math.min(1.0, dt * 22.0);
+            var releaseBlend = Math.min(1.0, dt * 9.0);
+            var sysBlend = Math.min(1.0, dt * 3.0);
+
+            var tb = root.enableAudio ? Math.min(1.0, Math.pow(Math.max(0.0, root.targetBass), 0.85) * 1.18) : 0.0;
+            var tm = root.enableAudio ? Math.min(1.0, Math.pow(Math.max(0.0, root.targetMid), 0.85) * 1.15) : 0.0;
+            var tt = root.enableAudio ? Math.min(1.0, Math.pow(Math.max(0.0, root.targetTreble), 0.85) * 1.18) : 0.0;
+
+            shader.uBass   += (tb - shader.uBass) * (tb > shader.uBass ? attackBlend : releaseBlend);
+            shader.uMid    += (tm - shader.uMid) * (tm > shader.uMid ? attackBlend : releaseBlend);
+            shader.uTreble += (tt - shader.uTreble) * (tt > shader.uTreble ? attackBlend : releaseBlend);
+
+            var tc = root.enableSystem ? root.targetCpu : 0.12;
+            var tp = root.enableSystem ? root.targetProfile : 0.5;
+            var tn = root.enableTimeBattery ? root.targetNight : 0.35;
+
+            shader.uCpu     += (tc - shader.uCpu) * sysBlend;
+            shader.uProfile += (tp - shader.uProfile) * sysBlend;
+            shader.uNight   += (tn - shader.uNight) * sysBlend;
+
+            var mx = root.enableCursor ? root.targetMouseX : 0.5;
+            var my = root.enableCursor ? root.targetMouseY : 0.5;
+            var mouseBlend = Math.min(1.0, dt * 13.0);
+            var oldMx = shader.uMouse.x;
+            var oldMy = shader.uMouse.y;
+            var newMx = oldMx + (mx - oldMx) * mouseBlend;
+            var newMy = oldMy + (my - oldMy) * mouseBlend;
+            shader.uMouse = Qt.vector2d(newMx, newMy);
+
+            var safeDt = Math.max(0.008, dt);
+            var vxInst = (newMx - oldMx) / safeDt;
+            var vyInst = (newMy - oldMy) / safeDt;
+            var spdInst = Math.min(1.0, Math.sqrt(vxInst * vxInst + vyInst * vyInst) * 0.60);
+            if (!root.enableCursor) {
+                vxInst = 0.0;
+                vyInst = 0.0;
+                spdInst = 0.0;
+            }
+            var oldE = shader.uMouseVel.z;
+            var eBlend = (spdInst > oldE) ? Math.min(1.0, dt * 15.0) : Math.min(1.0, dt * 2.1);
+            var newE = oldE + (spdInst - oldE) * eBlend;
+            var targetPresence = (root.enableCursor && root.mouseActive) ? 1.0 : 0.0;
+            var newP = shader.uMouseVel.w + (targetPresence - shader.uMouseVel.w) * Math.min(1.0, dt * 5.0);
+            var vBlend = Math.min(1.0, dt * 8.0);
+            shader.uMouseVel = Qt.vector4d(
+                shader.uMouseVel.x + (Math.max(-2.0, Math.min(2.0, vxInst)) - shader.uMouseVel.x) * vBlend,
+                shader.uMouseVel.y + (Math.max(-2.0, Math.min(2.0, vyInst)) - shader.uMouseVel.y) * vBlend,
+                newE,
+                newP
+            );
+
+            var spBlend = Math.min(1.0, dt * 2.2);
+            var targetMix = (root.enableSpotifyColor && (root.spotifyPlaying || root.spotifyTitle.length > 0)) ? 0.90 : 0.0;
+            shader.uSpotifyAccent = Qt.vector4d(
+                shader.uSpotifyAccent.x + (root.targetAccentR - shader.uSpotifyAccent.x) * spBlend,
+                shader.uSpotifyAccent.y + (root.targetAccentG - shader.uSpotifyAccent.y) * spBlend,
+                shader.uSpotifyAccent.z + (root.targetAccentB - shader.uSpotifyAccent.z) * spBlend,
+                shader.uSpotifyAccent.w + (targetMix - shader.uSpotifyAccent.w) * spBlend
+            );
+
+            var speedMult = 0.35 + shader.uProfile * 0.40 + shader.uCpu * 0.30 + shader.uBass * 0.95 + shader.uMid * 0.50;
+            if (root.lowBatteryThrottle) speedMult *= 0.55;
+            shader.uTime += dt * speedMult;
+        }
+    }
+
+    ShaderEffect {
+        id: shader
+        anchors.fill: parent
+        fragmentShader: Qt.resolvedUrl("obsidianpeaks.frag.qsb")
+
+        property real uTime: 0.0
+        property real uBass: 0.0
+        property real uMid: 0.0
+        property real uTreble: 0.0
+        property real uCpu: 0.12
+        property real uProfile: 0.5
+        property real uNight: 0.35
+        property real uIntensity: root.intensity
+        property vector2d uResolution: Qt.vector2d(width, height)
+        property vector2d uMouse: Qt.vector2d(0.5, 0.5)
+        property vector4d uSpotifyAccent: Qt.vector4d(0.557, 0.761, 1.0, 0.0)
+        property vector4d uMouseVel: Qt.vector4d(0.0, 0.0, 0.0, 0.0)
+    }
+
+    Rectangle {
+        id: spotifyPill
+        readonly property bool activeTrack: root.showSpotifyPill && root.spotifyPlaying && root.spotifyTitle.length > 0
+        readonly property color quietBorder: root.enableSpotifyColor
+            ? Qt.rgba(shader.uSpotifyAccent.x, shader.uSpotifyAccent.y, shader.uSpotifyAccent.z, 0.28)
+            : Qt.rgba(0.557, 0.761, 1.0, 0.22)
+
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+        anchors.bottomMargin: 86
+        height: 52
+        width: Math.min(420, Math.max(210, pillRow.implicitWidth + 28))
+        radius: 10
+        color: "#d90b0f18"
+        border.width: 1
+        border.color: quietBorder
+        opacity: activeTrack ? 1.0 : 0.0
+        visible: opacity > 0.01
+
+        Behavior on opacity {
+            NumberAnimation { duration: 280 }
+        }
+
+        Row {
+            id: pillRow
+            anchors.centerIn: parent
+            spacing: 12
+
+            Rectangle {
+                width: 36
+                height: 36
+                radius: 6
+                clip: true
+                color: "#111723"
+                anchors.verticalCenter: parent.verticalCenter
+
+                Image {
+                    anchors.fill: parent
+                    source: root.spotifyArtId.length > 0
+                        ? ("http://127.0.0.1:38421/art.jpg?v=" + root.spotifyArtId)
+                        : ""
+                    fillMode: Image.PreserveAspectCrop
+                    asynchronous: true
+                    smooth: true
+                }
+            }
+
+            Column {
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: 2
+
+                Text {
+                    text: root.spotifyTitle
+                    color: "#eef4ff"
+                    font.family: "Outfit"
+                    font.pixelSize: 13
+                    font.weight: Font.Medium
+                    elide: Text.ElideRight
+                    width: Math.min(310, implicitWidth)
+                }
+
+                Text {
+                    text: root.spotifyArtist
+                    color: "#9db0ca"
+                    font.family: "Outfit"
+                    font.pixelSize: 11
+                    elide: Text.ElideRight
+                    width: Math.min(310, implicitWidth)
+                }
+            }
+        }
+    }
+
+    Item {
+        id: cursorOverlay
+        parent: root.Window.contentItem ? root.Window.contentItem : root
+        anchors.fill: parent
+        z: 99999
+        enabled: root.enableCursor && !root.paused
+
+        HoverHandler {
+            id: globalHover
+            enabled: cursorOverlay.enabled
+            acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+            blocking: false
+            grabPermissions: PointerHandler.TakeOverForbidden
+            onPointChanged: {
+                if (cursorOverlay.width > 0 && cursorOverlay.height > 0) {
+                    root.targetMouseX = Math.max(0.0, Math.min(1.0, point.position.x / cursorOverlay.width));
+                    root.targetMouseY = Math.max(0.0, Math.min(1.0, point.position.y / cursorOverlay.height));
+                    root.mouseActive = true;
+                }
+            }
+            onHoveredChanged: {
+                if (!hovered) root.mouseActive = false;
+            }
+        }
+    }
+
+    Component.onCompleted: {
+        updateWindowCoverage();
+        pollTelemetry();
+    }
+}

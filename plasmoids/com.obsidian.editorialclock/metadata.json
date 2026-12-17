@@ -1,0 +1,19 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Cupertino Graphite Setup"
+            }
+        ],
+        "Category": "Date and Time",
+        "Description": "Minimal centered Outfit Light clock and date widget for Obsidian Plasma.",
+        "EnabledByDefault": true,
+        "Icon": "clock",
+        "Id": "com.obsidian.editorialclock",
+        "License": "GPL-3.0",
+        "Name": "Editorial Clock",
+        "Version": "1.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

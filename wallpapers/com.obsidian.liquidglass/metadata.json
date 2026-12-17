@@ -1,0 +1,17 @@
+{
+    "KPackageStructure": "Plasma/Wallpaper",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Cupertino Studio"
+            }
+        ],
+        "Category": "Graphics",
+        "Description": "Nordic Gunmetal glass waves reacting to live audio, cursor movement, CPU load, power profile, and time of day.",
+        "Icon": "preferences-desktop-wallpaper",
+        "Id": "com.obsidian.liquidglass",
+        "License": "GPL-3.0",
+        "Name": "Nordic Liquid Glass"
+    },
+    "X-KDE-ParentApp": "org.kde.plasmashell"
+}
