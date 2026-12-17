@@ -4,6 +4,18 @@ A lightweight, agent-ready KDE Plasma 6 desktop suite built around a dark Nordic
 
 Designed to work both via a standard `./install.sh` script and through any AI coding agent (Antigravity, Claude Code, Codex, Cursor, Gemini CLI) using the bundled [SKILL.md](skills/obsidian-plasma/SKILL.md).
 
+## Showcase
+
+![Obsidian Plasma Desktop](assets/desktop-full.png)
+
+### Floating Docks (System Telemetry, Launcher, Media Controls)
+
+![Obsidian Floating Docks](assets/docks-bar.png)
+
+### Static 4K Lockscreen & Login Render (`render_obsidian_peaks_4k.c`)
+
+![Obsidian Peaks 4K Lockscreen Preview](assets/lockscreen-preview.png)
+
 ## What is Included
 
 * **Procedural GLSL Wallpapers (`wallpapers/`)**
