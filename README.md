@@ -6,7 +6,13 @@ Designed to work both via a standard `./install.sh` script and through any AI co
 
 ## Showcase
 
-![Obsidian Plasma Desktop](assets/desktop-full.png)
+### Ice Blue (Default)
+
+![Obsidian Plasma Desktop - Ice](assets/desktop-full.png)
+
+### Rose Quartz (`obsidian-palette rose`)
+
+![Obsidian Plasma Desktop - Rose](assets/desktop-rose.png)
 
 ### Floating Docks (System Telemetry, Launcher, Media Controls)
 

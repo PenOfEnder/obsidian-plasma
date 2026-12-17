@@ -114,23 +114,19 @@ void main() {
     float treble = uTreble * uIntensity;
     float t = uTime;
 
-    // Strictly Nordic Gunmetal / Obsidian / Ice-Blue palette + live Spotify accent (zero green)
-    vec3 colQuiet = vec3(0.42, 0.57, 0.80);
-    vec3 colBal   = vec3(0.557, 0.761, 1.000); // #8ec2ff
-    vec3 colPerf  = vec3(0.46, 0.86, 1.00);
-    vec3 accent = (uProfile < 0.5)
-        ? mix(colQuiet, colBal, uProfile * 2.0)
-        : mix(colBal, colPerf, (uProfile - 0.5) * 2.0);
-    accent = mix(accent, uSpotifyAccent.rgb, clamp(uSpotifyAccent.a, 0.0, 1.0));
+    // Fully palette-adaptive obsidian atmosphere (Ice, Rose, Emerald, Amber, Ember, or live MPRIS accent)
+    vec3 palAccent = mix(vec3(0.557, 0.761, 1.000), uSpotifyAccent.rgb, clamp(uSpotifyAccent.a, 0.0, 1.0));
+    float profBoost = mix(0.86, 1.12, clamp(uProfile, 0.0, 1.0));
+    vec3 accent = clamp(palAccent * profBoost, 0.0, 1.0);
 
     float nightDim = mix(1.0, 0.80, clamp(uNight, 0.0, 1.0));
     vec2 mouseShift = (uMouse - vec2(0.5, 0.5)) * uIntensity;
 
-    // 1. Deep Obsidian Midnight Sky + subtle atmospheric horizon gradient
-    vec3 skyTop = vec3(0.020, 0.029, 0.052);     // #05070d
-    vec3 skyHorizon = vec3(0.064, 0.092, 0.148); // #101726
+    // 1. Deep Obsidian Midnight Sky + palette-tinted atmospheric horizon gradient
+    vec3 skyTop = mix(vec3(0.018, 0.018, 0.020), accent * 0.11, 0.72);
+    vec3 skyHorizon = mix(vec3(0.042, 0.042, 0.046), accent * 0.28, 0.80);
     vec3 col = mix(skyTop, skyHorizon, smoothstep(0.0, 0.72, uv.y));
-    col += accent * exp(-pow((uv.y - 0.50) * 4.4, 2.0)) * (0.045 + 0.085 * bass) * uIntensity;
+    col += accent * exp(-pow((uv.y - 0.50) * 4.4, 2.0)) * (0.075 + 0.090 * bass) * uIntensity;
 
     // Subtle high-altitude sky stars / micro-glint (upper sky only, shimmering with treble)
     if (uv.y < 0.58) {
@@ -141,7 +137,7 @@ void main() {
             float starDot = exp(-dot(cellUV, cellUV) * 42.0);
             float twinkle = 0.55 + 0.45 * sin(t * 2.2 + sRand * 90.0);
             float skyFade = smoothstep(0.58, 0.18, uv.y);
-            col += mix(accent, vec3(0.92, 0.96, 1.0), 0.7) * starDot * twinkle * skyFade * (0.25 + 0.90 * treble);
+            col += mix(accent, vec3(0.96, 0.96, 0.98), 0.55) * starDot * twinkle * skyFade * (0.25 + 0.90 * treble);
         }
     }
 
@@ -172,18 +168,18 @@ void main() {
             float slopeLight = clamp(0.5 - slope * 0.22, 0.0, 1.0);
             float downSlope = clamp(distFromRidge / mix(0.24, 0.36, depth), 0.0, 1.0);
 
-            // Obsidian-gunmetal rock shading: distant layers are mistier, foreground is deeper obsidian
-            vec3 farRock   = mix(vec3(0.055, 0.080, 0.132), accent * 0.34, 0.28);
-            vec3 nearRock  = vec3(0.018, 0.025, 0.044);
+            // Obsidian rock shading tinted by active palette: distant layers are mistier, foreground is deeper obsidian
+            vec3 farRock   = mix(vec3(0.036, 0.036, 0.040), accent * 0.36, 0.76);
+            vec3 nearRock  = mix(vec3(0.014, 0.014, 0.016), accent * 0.10, 0.62);
             vec3 rockBase  = mix(farRock, nearRock, pow(depth, 0.85));
 
             // Add subtle rocky micro-facet texture on slopes
             float facet = noise2D(vec2(lx * (14.0 + depth * 12.0), distFromRidge * 28.0 + fi * 5.0));
-            vec3 mtnCol = rockBase * (0.82 + 0.36 * slopeLight) + accent * facet * 0.028 * (1.0 - downSlope);
+            vec3 mtnCol = rockBase * (0.82 + 0.36 * slopeLight) + accent * facet * 0.036 * (1.0 - downSlope);
 
             // Valley depth fog darkening near bottom of each ridge & luminous mist near crest
-            vec3 mistColor = mix(vec3(0.065, 0.098, 0.165), accent * 0.55, 0.38);
-            float valleyMist = exp(-downSlope * 4.5) * (0.34 - depth * 0.16);
+            vec3 mistColor = mix(vec3(0.044, 0.044, 0.048), accent * 0.50, 0.80);
+            float valleyMist = exp(-downSlope * 4.5) * (0.38 - depth * 0.16);
             mtnCol = mix(mtnCol, mistColor, valleyMist);
 
             // Architectural topographic contour lines inside the terrain (revealed by cursor + audio)
@@ -192,7 +188,7 @@ void main() {
             float elevField = (distFromRidge * 22.0 + facet * 0.65);
             float contour = smoothstep(0.91, 0.99, abs(sin(elevField * 3.14159)));
             float contourVis = clamp(curProx * (0.55 + 0.60 * cursorEnergy) + (0.04 + 0.16 * mid) * (1.0 - downSlope), 0.0, 1.0);
-            mtnCol += mix(accent, vec3(0.88, 0.95, 1.0), 0.35) * contour * contourVis * (0.11 + 0.11 * depth) * uIntensity;
+            mtnCol += mix(accent, vec3(0.96, 0.95, 0.97), 0.25) * contour * contourVis * (0.11 + 0.11 * depth) * uIntensity;
 
             // Cursor local slope illumination
             mtnCol += accent * curProx * (0.09 + 0.14 * cursorEnergy) * (0.4 + 0.6 * slopeLight) * uIntensity;
@@ -206,9 +202,9 @@ void main() {
         float rim = exp(-pow(distFromRidge / rimWidth, 2.0));
         vec2 dCurRim = (uv - uMouse) * vec2(aspect, 1.0);
         float curRimBoost = 1.0 + exp(-dot(dCurRim, dCurRim) * 11.0) * cursorPresence * (0.65 + 1.0 * cursorEnergy);
-        float rimStrength = min(1.15, 0.22 + 0.48 * bass + 0.36 * treble + 0.10 * uProfile) * (0.45 + 0.55 * depth) * uIntensity;
-        vec3 rimCol = mix(accent, vec3(0.90, 0.96, 1.0), 0.40 + 0.25 * depth);
-        col += rimCol * rim * rimStrength * curRimBoost * 0.52;
+        float rimStrength = min(1.15, 0.24 + 0.48 * bass + 0.36 * treble + 0.10 * uProfile) * (0.45 + 0.55 * depth) * uIntensity;
+        vec3 rimCol = mix(accent, vec3(0.98, 0.96, 0.98), 0.28 + 0.20 * depth);
+        col += rimCol * rim * rimStrength * curRimBoost * 0.54;
     }
 
     // 3. Night dim + subtle micro-dither (zero 8-bit banding)

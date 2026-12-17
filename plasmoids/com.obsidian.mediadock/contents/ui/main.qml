@@ -85,7 +85,7 @@ PlasmoidItem {
 
     Timer {
         interval: 2500
-        running: root.hasPlayer
+        running: true
         repeat: true
         triggeredOnStart: true
         onTriggered: root.pollAccent()
@@ -122,7 +122,7 @@ PlasmoidItem {
                 return btn.primary ? Qt.rgba(142 / 255, 194 / 255, 255 / 255, 0.16) : "transparent";
             }
             border.width: btn.activeFocus ? 1 : 0
-            border.color: "#8ec2ff"
+            border.color: root.accentColor
         }
 
         contentItem: Kirigami.Icon {
@@ -192,7 +192,7 @@ PlasmoidItem {
                     color: "#151c29"
                     clip: true
                     border.width: artBtn.activeFocus ? 1 : 0
-                    border.color: "#8ec2ff"
+                    border.color: root.accentColor
 
                     Image {
                         id: coverImg
@@ -209,7 +209,7 @@ PlasmoidItem {
                         width: 18
                         height: 18
                         source: (root.hasPlayer && root.player.iconName) ? root.player.iconName : "audio-x-generic"
-                        color: "#8ec2ff"
+                        color: root.accentColor
                         isMask: true
                         visible: !coverImg.visible
                     }

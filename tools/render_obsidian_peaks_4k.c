@@ -116,10 +116,16 @@ int main(int argc, char **argv) {
         for (int x = 0; x < W; x++) {
             float u = ((float)x + 0.5f) / (float)W;
 
-            // 1. Deep Obsidian Midnight Sky + subtle horizon gradient
-            float cr = mixf(0.020f, 0.064f, skyT) + accR * horGlow;
-            float cg = mixf(0.029f, 0.092f, skyT) + accG * horGlow;
-            float cb = mixf(0.052f, 0.148f, skyT) + accB * horGlow;
+            // 1. Deep Obsidian Midnight Sky + palette-tinted horizon gradient
+            float skyTopR = mixf(0.018f, accR * 0.11f, 0.72f);
+            float skyTopG = mixf(0.018f, accG * 0.11f, 0.72f);
+            float skyTopB = mixf(0.020f, accB * 0.11f, 0.72f);
+            float skyHorR = mixf(0.042f, accR * 0.28f, 0.80f);
+            float skyHorG = mixf(0.042f, accG * 0.28f, 0.80f);
+            float skyHorB = mixf(0.046f, accB * 0.28f, 0.80f);
+            float cr = mixf(skyTopR, skyHorR, skyT) + accR * horGlow;
+            float cg = mixf(skyTopG, skyHorG, skyT) + accG * horGlow;
+            float cb = mixf(skyTopB, skyHorB, skyT) + accB * horGlow;
 
             // High-altitude stars
             if (v < 0.58f) {
@@ -133,9 +139,9 @@ int main(int argc, char **argv) {
                     float twinkle = 0.55f + 0.45f * sinf(t * 2.2f + sRand * 90.0f);
                     float skyFade = smoothstepf(0.58f, 0.18f, v);
                     float sVal = starDot * twinkle * skyFade * 0.34f;
-                    cr += mixf(accR, 0.92f, 0.7f) * sVal;
-                    cg += mixf(accG, 0.96f, 0.7f) * sVal;
-                    cb += mixf(accB, 1.00f, 0.7f) * sVal;
+                    cr += mixf(accR, 0.96f, 0.55f) * sVal;
+                    cg += mixf(accG, 0.96f, 0.55f) * sVal;
+                    cb += mixf(accB, 0.98f, 0.55f) * sVal;
                 }
             }
 
@@ -152,25 +158,28 @@ int main(int argc, char **argv) {
                     float slopeLight = clampf(0.5f - slope * 0.22f, 0.0f, 1.0f);
                     float downSlope = clampf(dist / mixf(0.24f, 0.36f, depth), 0.0f, 1.0f);
 
-                    float farR = mixf(0.055f, accR * 0.34f, 0.28f);
-                    float farG = mixf(0.080f, accG * 0.34f, 0.28f);
-                    float farB = mixf(0.132f, accB * 0.34f, 0.28f);
+                    float farR = mixf(0.036f, accR * 0.36f, 0.76f);
+                    float farG = mixf(0.036f, accG * 0.36f, 0.76f);
+                    float farB = mixf(0.040f, accB * 0.36f, 0.76f);
+                    float nearR = mixf(0.014f, accR * 0.10f, 0.62f);
+                    float nearG = mixf(0.014f, accG * 0.10f, 0.62f);
+                    float nearB = mixf(0.016f, accB * 0.10f, 0.62f);
                     float dp = powf(depth, 0.85f);
-                    float baseR = mixf(farR, 0.018f, dp);
-                    float baseG = mixf(farG, 0.025f, dp);
-                    float baseB = mixf(farB, 0.044f, dp);
+                    float baseR = mixf(farR, nearR, dp);
+                    float baseG = mixf(farG, nearG, dp);
+                    float baseB = mixf(farB, nearB, dp);
 
                     float facet = noise2D(u * (14.0f + depth * 12.0f), dist * 28.0f + fi * 5.0f);
                     float shade = 0.82f + 0.36f * slopeLight;
-                    float fBoost = facet * 0.028f * (1.0f - downSlope);
+                    float fBoost = facet * 0.032f * (1.0f - downSlope);
                     float mr = baseR * shade + accR * fBoost;
                     float mg = baseG * shade + accG * fBoost;
                     float mb = baseB * shade + accB * fBoost;
 
-                    float mistR = mixf(0.065f, accR * 0.55f, 0.38f);
-                    float mistG = mixf(0.098f, accG * 0.55f, 0.38f);
-                    float mistB = mixf(0.165f, accB * 0.55f, 0.38f);
-                    float valleyMist = expf(-downSlope * 4.5f) * (0.34f - depth * 0.16f);
+                    float mistR = mixf(0.044f, accR * 0.50f, 0.80f);
+                    float mistG = mixf(0.044f, accG * 0.50f, 0.80f);
+                    float mistB = mixf(0.048f, accB * 0.50f, 0.80f);
+                    float valleyMist = expf(-downSlope * 4.5f) * (0.38f - depth * 0.16f);
                     mr = mixf(mr, mistR, valleyMist);
                     mg = mixf(mg, mistG, valleyMist);
                     mb = mixf(mb, mistB, valleyMist);
@@ -180,9 +189,9 @@ int main(int argc, char **argv) {
                     float contour = smoothstepf(0.91f, 0.99f, fabsf(sinf(elevField * 3.1415926f)));
                     float contourVis = 0.07f * (1.0f - downSlope);
                     float cBoost = contour * contourVis * (0.11f + 0.11f * depth);
-                    mr += mixf(accR, 0.88f, 0.35f) * cBoost;
-                    mg += mixf(accG, 0.95f, 0.35f) * cBoost;
-                    mb += mixf(accB, 1.00f, 0.35f) * cBoost;
+                    mr += mixf(accR, 0.96f, 0.25f) * cBoost;
+                    mg += mixf(accG, 0.95f, 0.25f) * cBoost;
+                    mb += mixf(accB, 0.97f, 0.25f) * cBoost;
 
                     cr = mixf(cr, mr, mtnMask);
                     cg = mixf(cg, mg, mtnMask);
@@ -192,11 +201,11 @@ int main(int argc, char **argv) {
                 // Crisp Fresnel ridgeline
                 float rimWidth = 0.0018f + 0.0005f * depth;
                 float rim = expf(-powf(dist / rimWidth, 2.0f));
-                float rimStr = 0.32f * (0.45f + 0.55f * depth) * 0.56f;
-                float rw = 0.40f + 0.25f * depth;
-                cr += mixf(accR, 0.90f, rw) * rim * rimStr;
+                float rimStr = 0.34f * (0.45f + 0.55f * depth) * 0.56f;
+                float rw = 0.28f + 0.20f * depth;
+                cr += mixf(accR, 0.98f, rw) * rim * rimStr;
                 cg += mixf(accG, 0.96f, rw) * rim * rimStr;
-                cb += mixf(accB, 1.00f, rw) * rim * rimStr;
+                cb += mixf(accB, 0.98f, rw) * rim * rimStr;
             }
 
             // Micro-dither

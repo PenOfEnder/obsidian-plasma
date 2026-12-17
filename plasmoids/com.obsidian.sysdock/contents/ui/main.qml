@@ -138,7 +138,7 @@ PlasmoidItem {
 
                     Text {
                         text: root.profileName
-                        color: root.profileName === "Performance" ? "#eef6ff" : "#dce6f5"
+                        color: root.profileName === "Performance" ? "#ffffff" : "#e6e6eb"
                         font.family: "Outfit"
                         font.pixelSize: 12
                         font.weight: Font.Medium
@@ -170,7 +170,7 @@ PlasmoidItem {
                     spacing: 3
                     Text {
                         text: "GPU"
-                        color: "#7f92ad"
+                        color: "#9a9ba6"
                         font.family: "Outfit"
                         font.pixelSize: 10
                         font.weight: Font.Medium
@@ -192,7 +192,7 @@ PlasmoidItem {
                     spacing: 3
                     Text {
                         text: "CPU"
-                        color: "#7f92ad"
+                        color: "#9a9ba6"
                         font.family: "Outfit"
                         font.pixelSize: 10
                         font.weight: Font.Medium
@@ -230,7 +230,7 @@ PlasmoidItem {
                     implicitWidth: 15
                     implicitHeight: 15
                     source: root.onAc ? "battery-charging" : (root.batteryPct <= 20 ? "battery-caution" : "battery-good")
-                    color: (!root.onAc && root.batteryPct <= 20) ? "#f5b971" : (root.onAc ? root.accentColor : "#cbd8ec")
+                    color: (!root.onAc && root.batteryPct <= 20) ? "#f5b971" : (root.onAc ? root.accentColor : "#d4d4dc")
                     isMask: true
                 }
 
