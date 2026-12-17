@@ -185,7 +185,8 @@ if gtk4.parent.is_dir():
     )
 
 # Kvantum (if CupertinoGraphiteFlat exists)
-kv = home / ".config/Kvantum/CupertinoGraphiteFlat/CupertinoGraphiteFlat.kvconfig"
+kv_dir = home / ".config/Kvantum/CupertinoGraphiteFlat"
+kv = kv_dir / "CupertinoGraphiteFlat.kvconfig"
 if kv.is_file():
     ktxt = kv.read_text(encoding="utf-8")
     kv_reps = {
@@ -198,16 +199,45 @@ if kv.is_file():
         "button.color": f"{btn}E6",
         "light.color": top_rim,
         "mid.light.color": side,
+        "dark.color": win_in,
         "mid.color": base,
         "highlight.color": sel,
+        "inactive.highlight.color": sel,
         "text.color": txt,
         "window.text.color": txt,
         "button.text.color": txt,
+        "disabled.text.color": muted,
+        "tooltip.text.color": txt,
+        "inactive.highlight.text.color": txt,
+        "progress.indicator.text.color": txt,
         "link.color": hx,
     }
     for k, v in kv_reps.items():
         ktxt = re.sub(rf"^{re.escape(k)}=.*$", f"{k}={v}", ktxt, flags=re.M)
     kv.write_text(ktxt, encoding="utf-8")
+
+kv_svg = kv_dir / "CupertinoGraphiteFlat.svg"
+kv_tpl = kv_dir / "CupertinoGraphiteFlat.template.svg"
+if kv_svg.is_file():
+    if not kv_tpl.is_file():
+        shutil.copy2(kv_svg, kv_tpl)
+    stxt = kv_tpl.read_text(encoding="utf-8")
+    for old, new in [
+        ("#0f131c", win),
+        ("#0d111a", win_in),
+        ("#0c1018", win_in),
+        ("#07090e", win_in),
+        ("#18202e", base),
+        ("#232d40", btn),
+        ("#3c4a64", sel),
+        ("#5a616e", side),
+        ("#acb1bc", top_rim),
+        ("#4285f4", hx),
+        ("#ffd0e0", bright),
+        ("#f29cb8", hx),
+    ]:
+        stxt = re.sub(re.escape(old), new, stxt, flags=re.I)
+    kv_svg.write_text(stxt, encoding="utf-8")
 
 # Kitty & Konsole
 kitty = home / ".config/kitty/kitty.conf"
